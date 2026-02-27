@@ -1,0 +1,92 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Список товаров{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Список товаров</h1>
+        <div class="text-end">
+            <p class="mb-1"><strong>{{ full_name }}</strong> ({{ role }})</p>
+            <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Выйти</a>
+        </div>
+    </div>
+
+    {% if role == 'Менеджер' or role == 'Администратор' %}
+    <!-- Панель фильтрации, поиска, сортировки -->
+    <div class="row mb-3 g-2">
+        <div class="col-md-4">
+            <input type="text" id="searchInput" class="form-control" placeholder="Поиск по названию, описанию, категории..." value="{{ current_search }}">
+        </div>
+        <div class="col-md-3">
+            <select id="supplierSelect" class="form-select">
+                <option value="">Все поставщики</option>
+                {% for s in suppliers %}
+                <option value="{{ s.id }}" {% if current_supplier == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select id="sortSelect" class="form-select">
+                <option value="">Без сортировки</option>
+                <option value="quantity_asc" {% if current_sort == 'quantity_asc' %}selected{% endif %}>Количество (по возрастанию)</option>
+                <option value="quantity_desc" {% if current_sort == 'quantity_desc' %}selected{% endif %}>Количество (по убыванию)</option>
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if role == 'Администратор' %}
+    <div class="mb-3">
+        <button class="btn btn-success" onclick="openAddModal()">+ Добавить товар</button>
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover product-table">
+            <thead class="table-light">
+                <tr>
+                    <th>Фото</th>
+                    <th>Артикул</th>
+                    <th>Наименование</th>
+                    <th>Категория</th>
+                    <th>Описание</th>
+                    <th>Производитель</th>
+                    <th>Поставщик</th>
+                    <th>Цена</th>
+                    <th>Ед. изм.</th>
+                    <th>Кол-во</th>
+                    <th>Скидка</th>
+                    {% if role == 'Администратор' %}
+                    <th>Действия</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody id="productTable">
+                {% include 'main/product_table.html' %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Модальное окно для добавления/редактирования товара -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Добавление товара</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- форма будет загружена через AJAX -->
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% load static %}
+{% for p in products %}
+<tr style="{% if p.quantity_in_stock == 0 %}background-color: lightblue;{% elif p.discount > 15 %}background-color: #2E8B57; color: white;{% endif %}">
+    <td>
+        {% if p.image %}
+        <img src="{{ p.image.url }}" alt="фото" width="50" height="50" style="object-fit: cover;">
+        {% else %}
+        <img src="{% static 'main/picture.png' %}" alt="нет фото" width="50" height="50" style="object-fit: cover;">
+        {% endif %}
+    </td>
+    <td>{{ p.article }}</td>
+    <td>{{ p.name }}</td>
+    <td>{{ p.category.name }}</td>
+    <td>{{ p.description|truncatechars:50 }}</td>
+    <td>{{ p.manufacturer.name }}</td>
+    <td>{{ p.supplier.name }}</td>
+    <td>
+        {% if p.discount > 0 %}
+        <span style="text-decoration: line-through; color: red;">{{ p.price }}</span><br>
+        <span style="color: black;">{{ p.get_discounted_price|floatformat:2 }}</span>
+        {% else %}
+        {{ p.price }}
+        {% endif %}
+    </td>
+    <td>{{ p.unit.name }}</td>
+    <td>{{ p.quantity_in_stock }}</td>
+    <td>{{ p.discount }}%</td>
+    {% if role == 'Администратор' %}
+    <td>
+        <button class="btn btn-sm btn-primary" onclick="openEditModal('{{ p.id }}')">Ред.</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProduct('{{ p.id }}')">Удал.</button>
+    </td>
+    {% endif %}
+</tr>
+{% empty %}
+<tr>
+    <td colspan="{% if role == 'Администратор' %}12{% else %}11{% endif %}" class="text-center">
+        Товары не найдены
+    </td>
+</tr>
+{% endfor %}

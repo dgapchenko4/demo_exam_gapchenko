@@ -1,0 +1,116 @@
+{% load static %}
+<form id="productForm" method="post" enctype="multipart/form-data" action="{% if product %}{% url 'product_edit' product.pk %}{% else %}{% url 'product_add' %}{% endif %}" onsubmit="submitProductForm(event)">
+    {% csrf_token %}
+    
+    {% if product %}
+        <input type="hidden" name="article" value="{{ product.article }}">
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Артикул</label>
+            {% if product %}
+                <input type="text" class="form-control" value="{{ product.article }}" readonly>
+            {% else %}
+                <input type="text" name="article" class="form-control" value="{{ form.article.value|default:'' }}" required>
+            {% endif %}
+            {% if form.article.errors %}
+                <div class="text-danger">{{ form.article.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Наименование товара</label>
+            <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
+            {% if form.name.errors %}
+                <div class="text-danger">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Категория</label>
+            <select name="category" class="form-select" required>
+                {% for category in form.category.field.queryset %}
+                <option value="{{ category.id }}" {% if form.category.value == category.id %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Производитель</label>
+            <select name="manufacturer" class="form-select" required>
+                {% for manufacturer in form.manufacturer.field.queryset %}
+                <option value="{{ manufacturer.id }}" {% if form.manufacturer.value == manufacturer.id %}selected{% endif %}>
+                    {{ manufacturer.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Поставщик</label>
+            <select name="supplier" class="form-select" required>
+                {% for supplier in form.supplier.field.queryset %}
+                <option value="{{ supplier.id }}" {% if form.supplier.value == supplier.id %}selected{% endif %}>
+                    {{ supplier.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Цена</label>
+            <input type="number" name="price" class="form-control" step="0.01" min="0" value="{{ form.price.value|default:'' }}" required>
+            {% if form.price.errors %}
+                <div class="text-danger">{{ form.price.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Единица измерения</label>
+            <select name="unit" class="form-select" required>
+                {% for unit in form.unit.field.queryset %}
+                <option value="{{ unit.id }}" {% if form.unit.value == unit.id %}selected{% endif %}>
+                    {{ unit.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Количество на складе</label>
+            <input type="number" name="quantity_in_stock" class="form-control" min="0" value="{{ form.quantity_in_stock.value|default:'' }}" required>
+            {% if form.quantity_in_stock.errors %}
+                <div class="text-danger">{{ form.quantity_in_stock.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Скидка (%)</label>
+            <input type="number" name="discount" class="form-control" min="0" max="100" value="{{ form.discount.value|default:'0' }}">
+        </div>
+
+        <div class="col-12 mb-3">
+            <label class="form-label">Описание</label>
+            <textarea name="description" class="form-control" rows="3">{{ form.description.value|default:'' }}</textarea>
+        </div>
+
+        <div class="col-12 mb-3">
+            <label class="form-label">Фото</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+            {% if product and product.image %}
+            <div class="mt-2">
+                <img src="{{ product.image.url }}" width="100" alt="Текущее фото">
+                <p class="text-muted small">Текущее фото</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+    </div>
+</form>
